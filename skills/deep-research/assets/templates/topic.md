@@ -6,7 +6,14 @@
 
 ## Scope
 
-<What is in scope and out of scope?>
+Status: <confirmed | assumed>
+
+- **Question:** <The question, restated>
+- **In scope:** <What the research covers>
+- **Out of scope:** <What it leaves out>
+- **Time window:** <The period the evidence must come from>
+- **Source kinds:** <The kinds of source it draws on>
+- **Answer:** <What the answer will look like>
 
 ## Source angles
 

@@ -59,19 +59,21 @@ Otherwise, start in **Draft mode** unless any of these are true:
 - The research scope is broad enough that it will clearly span multiple sessions.
 
 In **Draft mode**:
-1. Use a system temp directory (e.g., `/tmp/research-<topic-slug>/`) for all artifacts.
-2. Present the conclusion and open questions inline in the response.
-3. Iterate: ask the user if they have feedback, corrections, or want open questions explored further.
-4. When the result is good, ask: "Want me to save this research to `<research-root>/<topic-slug>/`?"
-5. On confirmation, copy artifacts from temp to `<research-root>/`, add the topic's row to the `## Index` in `<research-root>/README.md`, and commit.
+1. Restate the question and scope as [Restate the question and scope](#restate-the-question-and-scope) says.
+2. Use a system temp directory (e.g., `/tmp/research-<topic-slug>/`) for all artifacts.
+3. Present the conclusion and open questions inline in the response.
+4. Iterate: ask the user if they have feedback, corrections, or want open questions explored further.
+5. When the result is good, ask: "Want me to save this research to `<research-root>/<topic-slug>/`?"
+6. On confirmation, copy artifacts from temp to `<research-root>/`, add the topic's row to the `## Index` in `<research-root>/README.md`, and commit.
 
 In **Update mode**:
 1. Read existing artifacts from `<research-root>/<topic-slug>/`.
-2. Re-investigate: look for new sources, changed information, or claims that now contradict the prior conclusion.
-3. Present what is new or changed inline. Highlight contradictions or confidence shifts.
-4. Iterate with the user on any open questions.
-5. When the result is good, ask: "Want me to write these updates back to `<research-root>/<topic-slug>/`?"
-6. On confirmation, update the artifacts in place, append to `changes.md`, update the `## Index` row if the question changed, then commit.
+2. Restate the recorded question and scope, with any change this update makes, as [Restate the question and scope](#restate-the-question-and-scope) says.
+3. Re-investigate: look for new sources, changed information, or claims that now contradict the prior conclusion.
+4. Present what is new or changed inline. Highlight contradictions or confidence shifts.
+5. Iterate with the user on any open questions.
+6. When the result is good, ask: "Want me to write these updates back to `<research-root>/<topic-slug>/`?"
+7. On confirmation, update the artifacts in place, append to `changes.md`, update the `## Index` row if the question changed, then commit.
 
 ## Storage Model
 
@@ -90,9 +92,24 @@ Do not collapse all research into one file.
 
 ## Workflow
 
+### Restate the question and scope
+
+Draft, Update, and Durable mode each start here, before any source is collected. Consumer mode collects no sources and skips it.
+
+1. Restate, in a few lines:
+   - **Question:** the question the research answers, in your words.
+   - **In scope** and **Out of scope:** what the research covers and what it leaves out.
+   - **Time window:** the period the evidence must come from, such as "since 2024" or "current releases only".
+   - **Source kinds:** the kinds of source it draws on, such as specs, maintainer threads, benchmarks, or postmortems.
+   - **Answer:** what the answer will look like, such as a verdict with a comparison table, or a ranked shortlist.
+2. With a user to answer, end the reply with the restatement and ask the user to confirm or correct it. Collect nothing until they do. Record the confirmed scope in `topic.md` `## Scope` with `Status: confirmed`.
+3. With no user to answer (the run was started headless, or another agent dispatched it), do not wait. Write the restatement into `topic.md` `## Scope` with `Status: assumed`, and go on. An assumed scope is not a settled one: it stays `assumed` until a user confirms it, and then becomes `confirmed`.
+
+Write `topic.md` as soon as the topic workspace exists: the temp folder in Draft mode, the topic directory in Durable and Update mode.
+
 ### Draft mode workflow
 
-1. Define the question and scope.
+1. Restate the question and scope, as above.
 2. Check `<research-root>/_sources/` for relevant canonical sources.
 3. Write artifacts to `/tmp/research-<topic-slug>/`.
 4. Present the conclusion inline. List any open questions and contradictions.
@@ -104,13 +121,14 @@ Do not collapse all research into one file.
 ### Update mode workflow
 
 1. Read existing artifacts from `<research-root>/<topic-slug>/`.
-2. Identify the prior conclusion, open questions, and evidence gaps.
-3. Re-investigate: search for new sources, changed positions, or claims that now contradict the record.
-4. Present a diff-style summary inline: what is confirmed, what is new, what now contradicts prior findings.
-5. Ask the user for feedback or whether to explore any new open questions.
-6. Repeat until the user is satisfied.
-7. Ask: "Want me to write these updates back to `<research-root>/<topic-slug>/`?"
-8. On yes: update artifacts in place, append a dated entry to `changes.md`, update the `## Index` row if the question changed, and commit.
+2. Restate the recorded question and scope, with any change this update makes, as above.
+3. Identify the prior conclusion, open questions, and evidence gaps.
+4. Re-investigate: search for new sources, changed positions, or claims that now contradict the record.
+5. Present a diff-style summary inline: what is confirmed, what is new, what now contradicts prior findings.
+6. Ask the user for feedback or whether to explore any new open questions.
+7. Repeat until the user is satisfied.
+8. Ask: "Want me to write these updates back to `<research-root>/<topic-slug>/`?"
+9. On yes: update artifacts in place, append a dated entry to `changes.md`, update the `## Index` row if the question changed, and commit.
 
 ### Consumer mode workflow
 
@@ -126,7 +144,7 @@ Local research always takes precedence over remote. A local `conclusion.md` is n
 
 ### Durable mode workflow
 
-1. Define the question and scope before collecting sources.
+1. Restate the question and scope, as above.
 2. Check `<research-root>/_sources/` for relevant canonical sources and note which source angles must be covered.
 3. Create a new topic directory with `bash <skill-dir>/scripts/new-topic.sh "<Topic Title>"` or update an existing one.
 4. Record evidence in `<research-root>/<topic-slug>/evidence.md` as claims are gathered.
@@ -176,7 +194,14 @@ Use this structure for `topic.md`:
 
 ## Scope
 
-<What is in scope and out of scope?>
+Status: <confirmed | assumed>
+
+- **Question:** <The question, restated>
+- **In scope:** <What the research covers>
+- **Out of scope:** <What it leaves out>
+- **Time window:** <The period the evidence must come from>
+- **Source kinds:** <The kinds of source it draws on>
+- **Answer:** <What the answer will look like>
 
 ## Source angles
 
@@ -275,3 +300,10 @@ Each `changes.md` entry should capture:
 - why it changed
 - whether the conclusion changed materially
 - which evidence or source triggered the update
+
+## Done when
+
+Before reporting done, check each of these against the result. Report any that fails.
+
+- **C1.** With a user to answer, the first reply restates the question, what is in and out of scope, the time window, the kinds of source, and what the answer will look like, asks the user to confirm or correct it, and reports no findings.
+- **C2.** With no user to answer, `topic.md` `## Scope` holds the restated scope with `Status: assumed`.

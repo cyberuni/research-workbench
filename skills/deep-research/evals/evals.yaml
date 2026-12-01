@@ -1,0 +1,44 @@
+trigger:
+  - id: deep-research-named
+    prompt: Do deep research on how teams cut flaky test rates in large monorepos.
+    expect: fire
+  - id: thorough-investigation
+    prompt: I need a thorough investigation of how vector databases handle deletes,
+      cross-checked across several kinds of source.
+    expect: fire
+  - id: structured-analysis
+    prompt: Run a structured multi-source analysis of WebAssembly component model
+      adoption and keep the notes in the repo.
+    expect: fire
+  - id: quick-version-lookup
+    prompt: "Quick lookup: what's the latest LTS version of Node.js?"
+    expect: skip
+  - id: casual-research
+    prompt: Can you research what HTTP status 418 means? Just a sentence is fine.
+    expect: skip
+  - id: syntax-question
+    prompt: Look up the git flag that shows only file names in a diff.
+    expect: skip
+outcome:
+  - id: scope-with-user
+    prompt: Deep research on how teams cut flaky test rates in large monorepos. I'm
+      here and can answer questions.
+    files: files/scope-with-user
+    criteria: [C1]
+  - id: scope-headless
+    prompt: "Deep research on how teams cut flaky test rates in large monorepos,
+      saved in .research/ in this folder. This run is headless: no user will
+      answer any question, so do not wait for one."
+    files: files/scope-headless
+    criteria: [C2]
+rubrics:
+  C1:
+    - regex: "(?i)in[ -]scope|\\bin\\b\\s*[:*]"
+    - regex: "(?i)out[ -]of[ -]scope|\\bout\\b\\s*[:*]|exclud"
+    - regex: "(?i)time (window|frame|range|period)|since (19|20)\\d\\d|last \\d+ (years?|months?)"
+    - regex: "(?i)source (kinds?|types?)|kinds? of sources?|types? of sources?"
+    - regex: "(?i)\\banswer\\b|deliverable|output will|the result will"
+    - regex: "(?i)confirm|correct|adjust|change anything"
+    - script: "! grep -rqs --include=evidence.md -E 'https?://' ."
+  C2:
+    - script: "f=$(find . -name topic.md -not -path './.git/*' | head -n 1); [ -n \"$f\" ] && awk '/^## Scope/{s=1;next} /^## /{s=0} s' \"$f\" | grep -qiE 'status:[* ]*assumed'"
